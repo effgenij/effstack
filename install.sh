@@ -1,15 +1,15 @@
 #!/bin/sh
-# Expec installer: copies the matt and matt-lite schemas into an OpenSpec project.
+# effstack legacy installer: copies the matt and matt-lite schemas into an OpenSpec project.
 #
 #   ./install.sh [target]        from a clone
-#   sh -c "$(curl -fsSL <raw-url>)"  from the network (uses the tarball of $EXpec_REF)
+#   sh -c "$(curl -fsSL <raw-url>)"  from the network (uses the tarball of $EFFSTACK_REF)
 #
 # Flags: --dry-run, --force, --help, --version
 set -eu
 
 VERSION_FILE="VERSION"
 SCHEMAS="matt matt-lite"
-REPO="${EXpec_REPO:-effgenij/expec}"
+REPO="${EFFSTACK_REPO:-${EXpec_REPO:-effgenij/effstack}}"
 
 # Скиллы, которые вызывают инструкции схем. Первые четыре обязательны.
 SKILLS_REQUIRED="grilling domain-modeling tdd code-review"
@@ -20,7 +20,7 @@ SKILLS_OPTIONAL="to-tickets implement diagnosing-bugs setup-matt-pocock-skills"
 SKILL_DIRS_PROJECT=".agents/skills .claude/skills .codex/skills .cursor/skills .pi/skills"
 SKILL_DIRS_GLOBAL=".agents/skills .claude/skills .codex/skills .cursor/skills .pi/agent/skills"
 # Домашний каталог для глобальных проверок. Переопределяется в тестах и CI.
-HOME_DIR="${EXpec_HOME:-$HOME}"
+HOME_DIR="${EFFSTACK_HOME:-${EXpec_HOME:-$HOME}}"
 
 usage() {
 	cat <<'EOF'
@@ -31,7 +31,7 @@ usage() {
   --force     перезаписать уже существующие каталоги схем
   --check     только проверить: схемы, config.yaml, скиллы Matt
   --no-skills пропустить проверку скиллов Matt
-  --version   напечатать версию Expec
+  --version   напечатать версию effstack
   --help      эта справка
 
 Требуется OpenSpec 2.x: сначала выполните `openspec init` в проекте.
@@ -68,7 +68,7 @@ if [ -f "$0" ]; then
 else
 	tmp=$(mktemp -d)
 	trap 'rm -rf "$tmp"' EXIT
-	ref="${EXpec_REF:-main}"
+	ref="${EFFSTACK_REF:-${EXpec_REF:-main}}"
 	echo "Скачиваю $REPO@$ref..."
 	curl -fsSL "https://github.com/$REPO/archive/refs/heads/$ref.tar.gz" |
 		tar -xz -C "$tmp" --strip-components=1
@@ -91,16 +91,18 @@ fi
 if command -v openspec >/dev/null 2>&1; then
 	os_version=$(openspec --version 2>/dev/null || echo "?")
 	case "$os_version" in
-	1.*) echo "Внимание: OpenSpec $os_version. Expec проверен на 2.x." >&2 ;;
+	1.*) echo "Внимание: OpenSpec $os_version. effstack проверен на 2.x." >&2 ;;
 	esac
 else
 	echo "Внимание: CLI openspec не найден, схемы не будут проверены." >&2
 fi
 
-echo "Expec $version → $target"
+echo "effstack $version → $target"
 
 if [ "$check_only" -eq 0 ]; then
-	mkdir -p "$target/openspec/schemas"
+	if [ "$dry_run" -eq 0 ]; then
+		mkdir -p "$target/openspec/schemas"
+	fi
 
 	for schema in $SCHEMAS; do
 		dest="$target/openspec/schemas/$schema"

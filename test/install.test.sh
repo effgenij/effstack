@@ -16,7 +16,7 @@ command -v openspec >/dev/null || fail "нужен openspec в PATH"
 # есть, и тест не должен от них зависеть.
 fake_home="$tmp/home"
 mkdir -p "$fake_home"
-run() { EXpec_HOME="$fake_home" sh "$root/install.sh" "$@"; }
+run() { EFFSTACK_HOME="$fake_home" sh "$root/install.sh" "$@"; }
 
 new_project() {
 	local dir=$1
@@ -36,12 +36,17 @@ fill_global_skills() {
 
 required="grilling domain-modeling tdd code-review"
 
+# --- release and compatibility ---
+[ "$(sh "$root/install.sh" --version)" = "$(<"$root/VERSION")" ] || fail "версия установщика"
+sh "$root/install.sh" --help | grep -q effstack || fail "нет имени effstack"
+
 # --- установка схем ---
 project="$tmp/project"
 new_project "$project"
 run "$project" --no-skills >/dev/null
 [ -f "$project/openspec/schemas/matt/schema.yaml" ] || fail "нет схемы matt"
 [ -f "$project/openspec/schemas/matt-lite/schema.yaml" ] || fail "нет схемы matt-lite"
+[ ! -e "$project/openspec/schemas/bugfix" ] || fail "экспериментальная схема попала в установку"
 grep -qx "schema: matt" "$project/openspec/config.yaml" || fail "schema не matt"
 (cd "$project" && openspec schema validate matt >/dev/null 2>&1) || fail "matt не валидна"
 (cd "$project" && openspec schema validate matt-lite >/dev/null 2>&1) || fail "matt-lite не валидна"
@@ -63,7 +68,7 @@ grep -qx "schema: matt" "$project/openspec/config.yaml" || fail "--force не о
 project2="$tmp/project2"
 new_project "$project2"
 run "$project2" --dry-run >/dev/null
-[ ! -d "$project2/openspec/schemas/matt" ] || fail "dry-run создал каталог"
+[ ! -e "$project2/openspec/schemas" ] || fail "dry-run создал каталог"
 
 # --- вне openspec-проекта ошибка ---
 empty="$tmp/empty"
@@ -87,6 +92,8 @@ printf '%s' "$out" | grep -q "x tdd" || fail "отсутствующий ски�
 fill_global_skills "$fake_home/.pi/agent/skills" tdd code-review
 out=$(run "$project" 2>&1) || fail "со всеми обязательными скиллами должно быть успешно"
 printf '%s' "$out" | grep -q "✓ tdd — ~/.pi/agent/skills" || fail "путь pi не найден"
+
+EXpec_HOME="$fake_home" sh "$root/install.sh" "$project" --check >/dev/null || fail "совместимость EXpec_HOME"
 
 # --- проектные скиллы и симлинки считаются ---
 rm -rf "$fake_home/.agents/skills" "$fake_home/.pi"

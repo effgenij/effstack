@@ -1,5 +1,15 @@
 # История версий
 
+## 0.2.0
+
+- Expec переименован в effstack. Новый адрес: [effgenij/effstack](https://github.com/effgenij/effstack).
+- Локальный Bugfix для Pi: пять англоязычных скиллов `effstack`, `eff-explore`,
+  `eff-tdd`, `eff-verify` и `eff-review`. Установка из клона:
+  `sh install-skills.sh /path/to/project`. Коллекции Matt и OpenSpec не требуются.
+- Сохранён установщик схем `matt` и `matt-lite`. Переменные `EFFSTACK_HOME`,
+  `EFFSTACK_REPO` и `EFFSTACK_REF` имеют приоритет над прежними `EXpec_*`.
+- Исправлено создание каталога схем при `install.sh --dry-run`.
+
 ## 0.1.2
 
 - `docs/usage.md` — инструкция «как это работает после установки»: выбор
