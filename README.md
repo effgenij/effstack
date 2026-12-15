@@ -5,13 +5,15 @@
 
 Автор: [effgenij](https://github.com/effgenij).
 
+[Установка, обновление с 0.2.0 и восстановление](docs/installation.md)
+
 ## Локальный Bugfix в Pi
 
-Из клона установите пять скиллов в существующий проект. OpenSpec, Redmine,
+Установите скиллы из клона в существующий проект. OpenSpec, Redmine,
 Orca и сторонние наборы скиллов для этого маршрута не нужны.
 
 ```sh
-git clone https://github.com/effgenij/effstack.git
+git clone -b v0.3.0 https://github.com/effgenij/effstack.git
 cd effstack
 sh install-skills.sh /path/to/project
 cd /path/to/project
@@ -39,6 +41,36 @@ pi
 или симлинке установка останавливается до копирования. Сравните отличающиеся
 файлы вручную. Для удаления уберите только добавленные каталоги после проверки
 локальных изменений. [Сценарий пилота](docs/bugfix-pilot.md).
+
+## Планирование фич с OpenSpec
+
+В версии 0.3.0 есть семь скиллов. Для обсуждения достаточно обычной
+установки. Чтобы оформлять изменения, используйте OpenSpec 2.x. В уже
+инициализированном проекте повторять `openspec init` не нужно.
+
+```sh
+# Из рабочей копии effstack с новыми схемами:
+sh install-skills.sh /path/to/project --with-schemas
+cd /path/to/project
+openspec schema validate eff-lite
+openspec schema validate eff
+```
+
+Флаг добавляет обе схемы в `openspec/schemas/` без смены схемы по умолчанию.
+Для обновления с 0.2.0 добавьте `--update`. Установщик сохранит прежние версии
+заменяемых файлов и выведет путь к резервной копии. Локальные правки автоматически
+не объединяются. [Пошаговая инструкция](docs/installation.md#обновление).
+
+```text
+/skill:eff-plan Предложи варианты фильтра по статусу. Пока без файлов.
+/skill:eff-tasks Разбей согласованное решение на задачи. Покажи черновик.
+```
+
+После согласования попросите оформить change. Для одной задачи без смены
+контракта — `eff-lite` (proposal → specs → tasks), для зависимых задач или
+смены контракта — `eff` (дополнительно design перед задачами). Пример ручного
+старта: `openspec new change add-status-filter --schema eff-lite`. Попросите
+агента продолжить этот же change. Реализация требует отдельного Apply.
 
 ## Как это должно работать
 
@@ -69,7 +101,7 @@ pi
 
 ## Прежняя установка схем Expec
 
-В effstack 0.2.0 прежний `install.sh` устанавливает только схемы `matt` и
+Прежний `install.sh` устанавливает только схемы `matt` и
 `matt-lite`. Им нужны внешние скиллы Matt Pocock. Для локального Bugfix
 этот шаг пропустите.
 
@@ -110,11 +142,12 @@ sh install.sh /path/to/project --check
 Рабочая ветка — `develop`, стабильные точки помечаются тегами. Версия переходной
 ветки указана в [VERSION](VERSION), история релизов — в [CHANGELOG.md](CHANGELOG.md).
 
-Проверки без сети (OpenSpec нужен только для второй команды):
+Проверки без сети (для двух последних команд нужен OpenSpec 2.x):
 
 ```sh
 bash test/skills.test.sh
 bash test/install.test.sh
+bash test/feature.test.sh
 ```
 
 ## Лицензия

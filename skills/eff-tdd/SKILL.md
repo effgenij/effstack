@@ -1,14 +1,14 @@
 ---
 name: eff-tdd
-description: Use a RED/GREEN regression test to fix a confirmed local defect within the scope agreed in effstack.
+description: Use RED/GREEN for a confirmed local defect or an approved feature task in effstack.
 ---
 
 # One scenario per cycle
 
 Example: /skill:eff-tdd Fix empty-list exports while keeping the header row.
 
-Start with permission to fix the defect, confirmed expected behavior, and a
-known cause. If any are missing, use [eff-explore](../eff-explore/SKILL.md)
+Start with permission to implement and a confirmed behavioral expectation.
+For a bug, also require a known cause. If any are missing, use [eff-explore](../eff-explore/SKILL.md)
 without making edits. Follow project rules. If the user only asked you to check
 an existing test, report the diagnosis without changing files.
 
@@ -20,10 +20,10 @@ an existing test, report the diagnosis without changing files.
    exit code, and expected failure. If the test passes, check the input, confirm
    the intended test ran, and verify that it can detect the defect. A test that
    cannot start or fails for another reason is not RED. Do not change the
-   implementation until the defect is confirmed. If a fix already exists, run
+   implementation until the failing scenario is confirmed. If a fix already exists, run
    the same test on an isolated copy of the original revision instead of
    reverting anyone's work.
-3. **GREEN.** Fix the cause with the smallest change and rerun the same command
+3. **GREEN.** Make the smallest change and rerun the same command
    without weakening assertions. Stop if the cause or contract changes.
    Remove unnecessary changes from your diff, rerun the test, and check related
    behavior.

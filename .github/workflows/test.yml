@@ -34,6 +34,9 @@ jobs:
       - name: Проверить установку скиллов
         run: bash test/skills.test.sh
 
+      - name: Проверить маршруты Feature
+        run: bash test/feature.test.sh
+
       - name: Смоук-тест установщика
         run: bash test/install.test.sh
 
@@ -60,7 +63,7 @@ jobs:
       - name: shellcheck
         run: >-
           shellcheck install.sh install-skills.sh
-          test/install.test.sh test/skills.test.sh
+          test/install.test.sh test/skills.test.sh test/feature.test.sh
 
       - name: typos
         uses: crate-ci/typos@6b8d5532f97e7efe2bf6907daac17b3c9f8926ba

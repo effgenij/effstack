@@ -1,6 +1,6 @@
 ---
 name: eff-explore
-description: Investigate a local bug and its scope without edits. Use for diagnosis in effstack, including before deciding whether to fix the bug.
+description: Investigate current behavior, consumers and constraints without edits before an effstack plan or local fix.
 ---
 
 # Investigate without changing the project
@@ -10,6 +10,9 @@ Example: /skill:eff-explore Why does exporting an empty list crash?
 - Identify the user's intent, project rules, current revision, and pending edits.
   Read relevant requirements, tests, ADRs, and open changes if available.
   Do not initialize OpenSpec or write a report into the project.
+- For feature planning, map existing behavior, affected consumers, constraints,
+  unknowns and verification options. Return to Plan without diagnosing a bug
+  or changing files. For a defect, continue below.
 - Compare the symptom with expected behavior. Cite the source of that expectation,
   not just what the code does today. Prefer FFF for search, then rg or another
   available tool. Check consumers and search limits. An existing graph can

@@ -1,9 +1,9 @@
 ---
 name: effstack
-description: Investigate and verify a local bug fix. Use when the user requests effstack or the project has selected effstack for bug fixes.
+description: Route effstack requests to local bug fixes or OpenSpec feature planning. Use when explicitly requested or selected by the project.
 ---
 
-# Local bug fix
+# Choose the workflow
 
 Example: /skill:effstack Fix the crash when exporting an empty list.
 
@@ -11,6 +11,13 @@ Track steps in the agent's TODO tool or, if unavailable, in a short checklist
 in chat. Read the linked skills as needed, resolving paths relative to this
 file. If a required skill is missing, report it instead of silently switching
 workflows.
+
+For new behavior or a contract change, use [eff-plan](../eff-plan/SKILL.md).
+For decomposition of an agreed plan, use [eff-tasks](../eff-tasks/SKILL.md).
+For an explicit Apply of an existing change, follow its OpenSpec apply
+instructions, not the local fix path. If intent is unclear, ask first.
+
+## Local bug fix
 
 1. Read [eff-explore](../eff-explore/SKILL.md). Start with a read-only
    investigation. If the user asked only for a diagnosis, stop after reporting
