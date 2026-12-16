@@ -1,6 +1,6 @@
 ---
 name: eff-review
-description: Review a specific revision of a local fix against requirements, code, and verification evidence. Read-only, with no automatic edits.
+description: Review a task or integrated change against requirements, code, and verification evidence. Read-only, with no automatic edits.
 ---
 
 # Independent review

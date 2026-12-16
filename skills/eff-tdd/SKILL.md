@@ -25,8 +25,8 @@ an existing test, report the diagnosis without changing files.
    reverting anyone's work.
 3. **GREEN.** Make the smallest change and rerun the same command
    without weakening assertions. Stop if the cause or contract changes.
-   Remove unnecessary changes from your diff, rerun the test, and check related
-   behavior.
+   Use [eff-refactor](../eff-refactor/SKILL.md) on this cycle, rerun the test
+   after edits, and check related behavior.
 
 Pass the actual results of both runs to Verify. If automation is unavailable,
 describe the alternative check and its limitations. Do not call it TDD.

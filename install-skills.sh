@@ -2,16 +2,17 @@
 # Project-local install. Never change the project's default OpenSpec schema.
 set -eu
 fail() { echo "$1" >&2; exit 1; }
-usage='Использование: sh install-skills.sh /path/to/project [--with-schemas] [--update]'
+usage='Использование: sh install-skills.sh /path/to/project [--with-schemas] [--with-roles] [--update]'
 [ "$#" -ge 1 ] && [ -d "$1" ] || fail "$usage"
-root=$(CDPATH='' cd -P "$(dirname "$0")" && pwd)
 project=$(CDPATH='' cd -P "$1" && pwd)
 shift
 with_schemas=0
+with_roles=0
 update=0
 for arg do
 	case "$arg" in
 	--with-schemas) with_schemas=1 ;;
+	--with-roles) with_roles=1 ;;
 	--update) update=1 ;;
 	*) fail "$usage" ;;
 	esac
@@ -28,7 +29,27 @@ check_dir() {
 
 backup=''
 staged=''
-trap 'if [ -n "$staged" ]; then rm -f "$staged"; fi' EXIT
+download=''
+cleanup() {
+	if [ -n "$staged" ]; then rm -f "$staged"; fi
+	if [ -n "$download" ]; then rm -rf "$download"; fi
+}
+trap cleanup EXIT
+
+# With curl | sh -s, $0 names the shell, not the installer.
+case $- in
+*s*)
+	release=v0.4.0
+	download=$(mktemp -d)
+	curl -fsSL "https://codeload.github.com/effgenij/effstack/tar.gz/refs/tags/$release" \
+		> "$download/source.tar.gz" </dev/null
+	tar -xzf "$download/source.tar.gz" -C "$download" --strip-components=1
+	[ "v$(head -n 1 "$download/VERSION")" = "$release" ] || fail "Архив не соответствует $release"
+	root=$download
+	;;
+*) root=$(CDPATH='' cd -P "$(dirname "$0")" && pwd) ;;
+esac
+
 install_file() {
 	src=$1
 	rel=$2
@@ -69,9 +90,20 @@ install_file() {
 for phase in check backup copy; do
 	check_dir "$project/.agents"
 	check_dir "$project/.agents/skills"
-	for name in effstack eff-explore eff-tdd eff-verify eff-review eff-plan eff-tasks; do
+	for name in effstack eff-explore eff-debug eff-plan eff-tasks eff-implement eff-tdd \
+		eff-refactor eff-verify eff-review eff-orchestrate eff-finish eff-doctor; do
 		install_file "$root/skills/$name/SKILL.md" ".agents/skills/$name/SKILL.md"
 	done
+	for helper in eff-doctor/scripts/doctor.py eff-explore/scripts/context.py eff-verify/scripts/check.py; do
+		install_file "$root/skills/$helper" ".agents/skills/$helper"
+	done
+	if [ "$with_roles" -eq 1 ]; then
+		check_dir "$project/.pi"
+		check_dir "$project/.pi/agents"
+		for role in coordinator explorer implementer verifier debugger reviewer; do
+			install_file "$root/agents/eff-$role.md" ".pi/agents/eff-$role.md"
+		done
+	fi
 	if [ "$with_schemas" -eq 1 ]; then
 		check_dir "$project/openspec"
 		check_dir "$project/openspec/schemas"

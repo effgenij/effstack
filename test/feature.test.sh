@@ -63,5 +63,22 @@ SPEC
   openspec validate "$id" --strict
   openspec instructions apply --change "$id" --json | node -e '
     const a = JSON.parse(require("fs").readFileSync(0));
-    if (a.state !== "ready" || a.progress.remaining !== 1 || !a.instruction.includes("eff-verify")) process.exit(1)'
+    const skills = ["eff-implement", "eff-verify", "eff-review", "eff-finish"];
+    if (a.schemaName === "eff") skills.push("eff-orchestrate");
+    if (a.state !== "ready" || a.progress.remaining !== 1 ||
+        !skills.every(name => a.instruction.includes(name))) process.exit(1)'
 done
+
+# Escalate before writing tasks. Keep the existing proposal and delta.
+id=demo-eff-lite
+dir="openspec/changes/$id"
+rm "$dir/tasks.md"
+node -e '
+  const fs = require("fs"), p = process.argv[1];
+  fs.writeFileSync(p, fs.readFileSync(p, "utf8").replace(/^schema: eff-lite$/m, "schema: eff"))' "$dir/.openspec.yaml"
+openspec status --change "$id" --json | node -e '
+  const a = JSON.parse(require("fs").readFileSync(0));
+  const state = Object.fromEntries(a.artifacts.map(x => [x.id, x.status]));
+  if (a.schemaName !== "eff" || state.proposal !== "done" || state.specs !== "done" ||
+      state.design !== "ready" || state.tasks !== "blocked") process.exit(1)'
+grep -qx 'schema: spec-driven' openspec/config.yaml

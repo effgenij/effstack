@@ -48,8 +48,11 @@ apply:
   tracks: tasks.md
   instruction: |
     Start only after explicit Apply for this plan. Respect task dependencies.
-    Stop on scope or contract changes. Use eff-tdd for behavior, simplify
-    within scope, run eff-verify and request independent eff-review.
+    Use eff-orchestrate for dependent tasks and delegated work.
+    Use eff-implement for each approved outcome. Stop on scope changes.
+    Use eff-tdd for behavior, eff-refactor for simplification, then
+    eff-verify and independent eff-review on the resulting version.
     Mark a task done only after verification and review of its final version.
     Verify integration and review the combined diff after all tasks.
-    No automatic commit, push, PR, merge, tracker update or archive.
+    Use eff-finish to report readiness. No automatic commit, push, PR,
+    merge, tracker update or archive.
